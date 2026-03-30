@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reaction Time Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e90ff 0%, #4169e1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            padding: 40px 20px;
+            max-width: 600px;
+            width: 100%;
+            margin: auto;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .game-box {
+            width: 100%;
+            height: 300px;
+            border-radius: 20px;
+            background-color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.1s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            min-height: 250px;
+        }
+
+        .game-box.red {
+            background-color: #ff4757;
+            color: white;
+            animation: redPulse 0.3s ease-out;
+        }
+
+        .game-box.green {
+            background-color: #2ed573;
+            color: white;
+            animation: greenFlash 0.3s ease-out;
+        }
+
+        @keyframes redPulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes greenFlash {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .rating {
+            font-size: 0.9em;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #1e90ff 0%, #4169e1 100%);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(30, 144, 255, 0.4);
+        }
+
+        .btn-start:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-again {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-again:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-again:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-again:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-sound {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+
+        .btn-sound:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-sound.active {
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .message {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            min-height: 30px;
+            text-align: center;
+        }
+
+        .message.error {
+            color: #ff4757;
+            font-size: 1.4em;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .message.success {
+            color: #2ed573;
+            font-size: 1.4em;
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-10px);
+            }
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .info {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .game-box {
+                height: 250px;
+                font-size: 1.2em;
+            }
+
+            .stat-box {
+                padding: 15px;
+            }
+
+            button {
+                padding: 12px 25px;
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Reaction Time Tester</h1>
+
+        <div class="message" id="message"></div>
+
+        <div class="game-box" id="gameBox">Click to Start</div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <h3>Last Time</h3>
+                <div class="stat-value" id="lastTime">—</div>
+                <div class="rating" id="lastRating"></div>
+            </div>
+            <div class="stat-box">
+                <h3>Best Time</h3>
+                <div class="stat-value" id="bestTime">—</div>
+                <div class="rating" id="bestRating"></div>
+            </div>
+            <div class="stat-box">
+                <h3>Attempts</h3>
+                <div class="stat-value" id="attempts">0</div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-start" id="startBtn">Start Game</button>
+            <button class="btn-again" id="tryAgainBtn" disabled>Try Again</button>
+            <button class="btn-sound" id="soundBtn" title="Toggle sound effects">🔊 Sound</button>
+        </div>
+
+        <div class="info">
+            <p>⚡ Under 200ms = "Insane" | 👍 200-450ms = "Good" | 🐢 450ms+ = "Slow get better fr fr"</p>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        const gameState = {
+            state: 'idle', // idle, waiting, ready, clicked_too_early, finished
+            startTime: null,
+            reactionTime: null,
+            lastReactionTime: null,
+            bestReactionTime: null,
+            attempts: 0,
+            soundEnabled: true,
+            timeoutId: null
+        };
+
+        // Elements
+        const gameBox = document.getElementById('gameBox');
+        const messageEl = document.getElementById('message');
+        const startBtn = document.getElementById('startBtn');
+        const tryAgainBtn = document.getElementById('tryAgainBtn');
+        const soundBtn = document.getElementById('soundBtn');
+        const lastTimeEl = document.getElementById('lastTime');
+        const bestTimeEl = document.getElementById('bestTime');
+        const lastRatingEl = document.getElementById('lastRating');
+        const bestRatingEl = document.getElementById('bestRating');
+        const attemptsEl = document.getElementById('attempts');
+
+        // Initialize
+        function init() {
+            updateStats();
+            soundBtn.addEventListener('click', toggleSound);
+        }
+
+        // Get rating based on reaction time
+        function getRating(ms) {
+            if (ms < 200) return { text: '⚡ Insane!', color: '#ffd700' };
+            if (ms < 450) return { text: '👍 Good!', color: '#2ed573' };
+            return { text: '🐢 Slow get better', color: '#ff9800' };
+        }
+
+        // Update stats display
+        function updateStats() {
+            attemptsEl.textContent = gameState.attempts;
+
+            if (gameState.lastReactionTime) {
+                lastTimeEl.textContent = gameState.lastReactionTime + 'ms';
+                const lastRating = getRating(gameState.lastReactionTime);
+                lastRatingEl.textContent = lastRating.text;
+                lastRatingEl.style.color = lastRating.color;
+            }
+
+            if (gameState.bestReactionTime) {
+                bestTimeEl.textContent = gameState.bestReactionTime + 'ms';
+                const bestRating = getRating(gameState.bestReactionTime);
+                bestRatingEl.textContent = bestRating.text;
+                bestRatingEl.style.color = bestRating.color;
+            }
+        }
+
+        // Play sound effect
+        function playSound(frequency = 800, duration = 100) {
+            if (!gameState.soundEnabled) return;
+
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration / 1000);
+            } catch (e) {
+                // Audio context not available
+            }
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            soundBtn.classList.toggle('active', gameState.soundEnabled);
+            updateMessage('');
+        }
+
+        // Update message
+        function updateMessage(text, isError = false) {
+            messageEl.textContent = text;
+            messageEl.classList.toggle('error', isError);
+            messageEl.classList.toggle('success', !isError && text.includes('ms'));
+        }
+
+        // Start game
+        function startGame() {
+            if (gameState.state === 'idle' || gameState.state === 'finished') {
+                gameState.attempts++;
+                gameState.state = 'waiting';
+                gameState.reactionTime = null;
+
+                gameBox.classList.remove('green');
+                gameBox.textContent = 'Wait for green…';
+                gameBox.classList.add('red');
+                updateMessage('');
+                startBtn.disabled = true;
+                tryAgainBtn.disabled = true;
+
+                // Random delay between 2-5 seconds
+                const delay = Math.random() * 3000 + 2000;
+
+                gameState.timeoutId = setTimeout(() => {
+                    if (gameState.state === 'waiting') {
+                        turnGreen();
+                    }
+                }, delay);
+            }
+        }
+
+        // Turn green and start timer
+        function turnGreen() {
+            gameState.state = 'ready';
+            gameState.startTime = performance.now();
+            gameBox.classList.remove('red');
+            gameBox.classList.add('green');
+            gameBox.textContent = 'CLICK!';
+            updateMessage('');
+            playSound(800, 100);
+        }
+
+        // Handle click on game box
+        function handleGameBoxClick() {
+            if (gameState.state === 'idle') {
+                // Start game from idle state
+                startGame();
+            } else if (gameState.state === 'waiting') {
+                // Clicked too early
+                gameState.state = 'clicked_too_early';
+                gameBox.classList.remove('red');
+                gameBox.textContent = 'Too Soon!';
+                clearTimeout(gameState.timeoutId);
+                updateMessage('Too soon! Try again. why are u trying to cheat bad boy', true);
+                startBtn.disabled = false;
+                tryAgainBtn.disabled = false;
+            } else if (gameState.state === 'ready') {
+                // Valid click
+                gameState.reactionTime = Math.round(performance.now() - gameState.startTime);
+                gameState.state = 'finished';
+                gameState.lastReactionTime = gameState.reactionTime;
+
+                // Update best time
+                if (!gameState.bestReactionTime || gameState.reactionTime < gameState.bestReactionTime) {
+                    gameState.bestReactionTime = gameState.reactionTime;
+                }
+
+                gameBox.classList.remove('green');
+                gameBox.textContent = 'Great!';
+                playSound(600, 150);
+
+                updateMessage(`${gameState.reactionTime}ms`, false);
+                updateStats();
+
+                startBtn.disabled = false;
+                tryAgainBtn.disabled = false;
+            }
+        }
+
+        // Event listeners
+        gameBox.addEventListener('click', handleGameBoxClick);
+        startBtn.addEventListener('click', startGame);
+        tryAgainBtn.addEventListener('click', startGame);
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === ' ' || e.key === 'Enter') && (gameState.state === 'waiting' || gameState.state === 'ready')) {
+                e.preventDefault();
+                handleGameBoxClick();
+            }
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
